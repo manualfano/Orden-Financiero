@@ -91,6 +91,54 @@
     <priority>0.7</priority>
   </url>
   <url>
+    <loc>https://ordenfinanciero.com/calculadoras</loc>
+    <lastmod>2026-11-30</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://ordenfinanciero.com/calculadoras/food-cost</loc>
+    <lastmod>2026-11-30</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://ordenfinanciero.com/calculadoras/merma</loc>
+    <lastmod>2026-11-30</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://ordenfinanciero.com/calculadoras/punto-de-equilibrio</loc>
+    <lastmod>2026-11-30</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://ordenfinanciero.com/calculadoras/precio-de-venta</loc>
+    <lastmod>2026-11-30</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://ordenfinanciero.com/calculadoras/margen-de-ganancia</loc>
+    <lastmod>2026-11-30</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://ordenfinanciero.com/calculadoras/rentabilidad</loc>
+    <lastmod>2026-11-30</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://ordenfinanciero.com/calculadoras/aumento-de-precios</loc>
+    <lastmod>2026-11-30</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
     <loc>https://ordenfinanciero.com/privacidad</loc>
     <lastmod>2026-09-14</lastmod>
     <changefreq>yearly</changefreq>

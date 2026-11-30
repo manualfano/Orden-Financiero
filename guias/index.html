@@ -313,6 +313,10 @@ function gtag() { dataLayer.push(arguments); }
     .formacion ul { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-3); }
   }
   .seguir { margin-top: var(--s-7); }
+  .lista-calc { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: var(--s-2); }
+  .lista-calc a { display: inline-block; padding: var(--s-2) var(--s-4); background: var(--w); border: 1px solid var(--borde); border-radius: 999px; text-decoration: none; font-weight: 600; }
+  .lista-calc a:hover { border-color: var(--marca); color: var(--marca); }
+  .calc-aparte { margin-top: var(--s-5); font-size: var(--fs-sm); }
   .seguir h2 { margin: 0 0 var(--s-3); }
   @media (max-width: 900px) {
     .guia-cuerpo { grid-template-columns: 1fr; }
@@ -685,6 +689,10 @@ function gtag() { dataLayer.push(arguments); }
       <li data-claves="Capital de trabajo = lo que tenés en caja, por cobrar y en stock − lo que debés en el corto plazo. Mirá la prueba ácida (lo mismo, pero sin contar el stock): si da menos de 1, no llegás a pagar lo que vence sin vender mercadería. Si es negativo, la plata de la cuenta no es toda tuya: una parte ya es de proveedores y sueldos. ¿Qué es el capital de trabajo? ¿Cuál es la fórmula del capital de trabajo? ¿Qué significa tener capital de trabajo negativo? ¿Qué es un crédito para capital de trabajo? ¿Capital de trabajo y ganancia son lo mismo? Capital de trabajo: qué es, cómo se calcula y cuánto necesita tu negocio Flujo de caja Nunca llego con la plata para pagar"><a href="/guias/capital-de-trabajo"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg></span><strong>Capital de trabajo</strong><span class="desc">Qué es el capital de trabajo, la fórmula, qué significa que sea negativo y el ciclo de caja, con un ejemplo en pesos y cómo calcularlo en Excel.</span><span class="meta"><span>Fórmula</span><span>Ejemplo</span><span>Excel</span><span>8 min</span></span></a></li>
     </ul>
   </section>
+  <section class="problema" id="calculadoras" aria-labelledby="calculadoras-t">
+    <div class="problema-cab"><div><h2 id="calculadoras-t">Calculadoras</h2><p>La cuenta sola, con tus números.</p></div></div>
+    <ul class="lista-calc"><li><a href="/calculadoras/food-cost">Food cost</a></li><li><a href="/calculadoras/merma">Merma</a></li><li><a href="/calculadoras/punto-de-equilibrio">Punto de equilibrio</a></li><li><a href="/calculadoras/precio-de-venta">Precio de venta</a></li><li><a href="/calculadoras/margen-de-ganancia">Margen de ganancia</a></li><li><a href="/calculadoras/rentabilidad">Rentabilidad</a></li><li><a href="/calculadoras/aumento-de-precios">Aumento de precios</a></li></ul>
+  </section>
   <script>
   (function () {
     var campo = document.getElementById('buscar-guia');
@@ -718,6 +726,7 @@ function gtag() { dataLayer.push(arguments); }
     <nav aria-label="Pie">
       <a href="/">Inicio</a>
       <a href="/guias">Guías</a>
+      <a href="/calculadoras">Calculadoras</a>
       <a href="/#manuel">Quién está detrás</a>
       <a class="foot-ig" href="https://www.instagram.com/orden.financiero/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="0.6" fill="currentColor"/></svg>Instagram</a>
       <a class="foot-ig" href="https://www.linkedin.com/company/106909356/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-4 0v7h-4v-7a6 6 0 0 1 6-6z"/><rect x="2" y="9" width="4" height="12"/><circle cx="4" cy="4" r="2"/></svg>LinkedIn</a>
