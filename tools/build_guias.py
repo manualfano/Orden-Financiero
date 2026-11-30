@@ -12,6 +12,7 @@ import html
 import json
 import pathlib
 import re
+import unicodedata
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SRC = ROOT / 'tools' / 'guias'
@@ -1871,6 +1872,29 @@ MAX_TITULO = 65
 MAX_DESCRIPCION = 160
 
 
+def _plano(t):
+    """Minúsculas y sin acentos, para comparar frases de búsqueda."""
+    t = unicodedata.normalize('NFD', html.unescape(re.sub(r'<[^>]+>', ' ', t)).lower())
+    return re.sub(r'\s+', ' ', ''.join(c for c in t if unicodedata.category(c) != 'Mn'))
+
+
+def busquedas_sin_cubrir(g):
+    """Control del 30/11/2026: cada búsqueda declarada en "busquedas" del META tiene que
+    estar donde Google la pesa y el lector la ve: en el title o el h1, en un subtítulo
+    (h2/h3) y en una pregunta frecuente. La guía de rentabilidad aparecía por
+    "rentabilidad sobre ventas" en el puesto 26 sin tener la frase en ninguno de los tres."""
+    faltan = []
+    subtitulos = _plano(' | '.join(re.findall(r'<h[23][^>]*>(.*?)</h[23]>', g['cuerpo'], flags=re.S)))
+    preguntas = _plano(' | '.join(x['q'] for x in g.get('faq', [])))
+    cabeza = _plano(g['title'] + ' | ' + g['h1'])
+    for b in g.get('busquedas', []):
+        f = _plano(b)
+        for nombre, donde in (('el title o el h1', cabeza), ('un subtítulo', subtitulos), ('una pregunta frecuente', preguntas)):
+            if f not in donde:
+                faltan.append(f'"{b}" no está en {nombre}')
+    return faltan
+
+
 def main():
     guias = leer_guias()
     for g in guias:
@@ -1883,6 +1907,9 @@ def main():
         if len(g['description']) > MAX_DESCRIPCION:
             raise SystemExit(f"La description de {g['slug']} tiene {len(g['description'])} caracteres: el máximo "
                              f"es {MAX_DESCRIPCION}. Google se la corta. Recortala antes de generar.")
+        faltan = busquedas_sin_cubrir(g)
+        if faltan:
+            raise SystemExit(f"La guía {g['slug']} no cubre sus búsquedas: " + '; '.join(faltan) + '.')
     OUT.mkdir(exist_ok=True)
     org = {"@id": BASE + "/#organization"}
     autor = {"@type": "Person", "@id": BASE + "/#manuel", "name": "Manuel Alfano", "url": BASE + "/#manuel",
