@@ -270,6 +270,10 @@ CSS = TOKENS + """
     .formacion ul { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-3); }
   }
   .seguir { margin-top: var(--s-7); }
+  .lista-calc { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: var(--s-2); }
+  .lista-calc a { display: inline-block; padding: var(--s-2) var(--s-4); background: var(--w); border: 1px solid var(--borde); border-radius: 999px; text-decoration: none; font-weight: 600; }
+  .lista-calc a:hover { border-color: var(--marca); color: var(--marca); }
+  .calc-aparte { margin-top: var(--s-5); font-size: var(--fs-sm); }
   .seguir h2 { margin: 0 0 var(--s-3); }
   @media (max-width: 900px) {
     .guia-cuerpo { grid-template-columns: 1fr; }
@@ -1041,8 +1045,9 @@ def valor_ej(tipo, x):
     return f'{int(x):,}'.replace(',', '.') if tipo == 'pesos' else x
 
 
-def calc_html_de(clave, slug):
+def calc_html_de(clave, slug, origen=None):
     c = CALCULADORAS[clave]
+    origen = origen or f'guia-{slug}-calculadora'
     e = html.escape
     ej_t, ej, ej_iva = EJEMPLOS[clave]
     assert set(ej) <= {f['id'] for f in c['campos']}, f'{clave}: el ejemplo tiene campos que no existen'
@@ -1099,7 +1104,7 @@ def calc_html_de(clave, slug):
           <div class="calc-cta">
             <p class="calc-cta-t" id="calc-cta-t" hidden></p>
             <p id="calc-cta-p">{e(c.get('cta', CTA_CALC))}</p>
-            <a class="btn" id="calc-cta-btn" href="/?origen=guia-{e(slug)}-calculadora#diagnostico" data-base="guia-{e(slug)}-calculadora">Hacer el diagnóstico <span aria-hidden="true">→</span></a>
+            <a class="btn" id="calc-cta-btn" href="/?origen={e(origen)}#diagnostico" data-base="{e(origen)}">Hacer el diagnóstico <span aria-hidden="true">→</span></a>
           </div>
         </div>
       </section>
@@ -1827,6 +1832,7 @@ def pagina(*, title, description, path, og_type, ld, cuerpo, cta_origen, cta_gen
     <nav aria-label="Pie">
       <a href="/">Inicio</a>
       <a href="/guias">Guías</a>
+      <a href="/calculadoras">Calculadoras</a>
       <a href="/#manuel">Quién está detrás</a>
       <a class="foot-ig" href="https://www.instagram.com/orden.financiero/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="0.6" fill="currentColor"/></svg>Instagram</a>
       <a class="foot-ig" href="https://www.linkedin.com/company/106909356/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-4 0v7h-4v-7a6 6 0 0 1 6-6z"/><rect x="2" y="9" width="4" height="12"/><circle cx="4" cy="4" r="2"/></svg>LinkedIn</a>
@@ -1861,6 +1867,170 @@ FORMACION = [
 FORMACION_HTML = '<div class="formacion"><p class="formacion-titulo">Formación</p><ul>' + ''.join(
     f'<li><span class="logo"><img src="/logos/formacion/{f["logo"]}" alt="{f["institucion"]}" width="{f["ancho"]}" height="{f["alto"]}" loading="lazy"></span><span>{f["titulo"]}</span></li>'
     for f in FORMACION) + '</ul></div>'
+
+# Calculadoras con dirección propia (30/11/2026). En Google, las búsquedas de "qué es" y "fórmula"
+# las contesta el resumen de IA; lo que sigue recibiendo clics y enlaces son las herramientas.
+# Cada una reusa la calculadora de su guía (CALCULADORAS) y los mismos números de ejemplo.
+#   busqueda: la frase por la que tiene que aparecer; el build frena si no está en el title y el h1.
+CALC_OUT = ROOT / 'calculadoras'
+CALC_ACTUALIZADA = '2026-11-30'
+PAGINAS_CALC = [
+    {'slug': 'food-cost', 'clave': 'food-cost', 'guia': 'food-cost', 'nombre': 'Food cost',
+     'busqueda': 'calculadora de food cost',
+     'title': 'Calculadora de food cost de un plato, gratis',
+     'h1': 'Calculadora de food cost',
+     'description': 'Poné el costo y el precio de un plato y mirá su food cost al instante, con o sin IVA. Gratis y sin registrarte.',
+     'formula': 'Food cost del plato % = Costo del plato / Precio sin IVA × 100',
+     'faq': [
+         ('¿Cómo se calcula el food cost de un plato?', 'Dividí lo que te cuesta hacer el plato por el precio sin IVA y multiplicá por 100. Una milanesa que cuesta $4.145 y se cobra $16.800 con IVA tiene un food cost de 29,9 %.'),
+         ('¿Qué food cost es bueno?', 'En gastronomía se toma como referencia entre 25 % y 35 %. Más que la referencia, sirve fijar tu objetivo y mirar cómo se mueve mes a mes.')]},
+    {'slug': 'merma', 'clave': 'costo-ingrediente', 'guia': 'costo-de-un-plato', 'nombre': 'Merma',
+     'busqueda': 'calculadora de merma',
+     'title': 'Calculadora de merma y costo real de un ingrediente',
+     'h1': 'Calculadora de merma',
+     'description': 'Poné el precio por kilo y cuánto te queda limpio, y mirá lo que te cuesta de verdad ese ingrediente en cada plato. Gratis.',
+     'formula': 'Costo real por kilo = Precio por kilo / Rendimiento\nCosto = Costo real por kilo / 1.000 × Gramos',
+     'faq': [
+         ('¿Cómo se calcula la merma de un ingrediente?', 'Pesá lo que comprás y lo que te queda limpio para usar. Si de 1 kilo de nalga te quedan 800 g, el rendimiento es 80 % y la merma, 20 %.'),
+         ('¿Cómo cambia el costo con la merma?', 'El kilo limpio sale más caro que el kilo que pagás: precio por kilo ÷ rendimiento. La nalga a $12.000 el kilo, con 80 % de rendimiento, cuesta $15.000 el kilo limpio: 200 g en el plato son $3.000.')]},
+    {'slug': 'punto-de-equilibrio', 'clave': 'punto-de-equilibrio', 'guia': 'punto-de-equilibrio', 'nombre': 'Punto de equilibrio',
+     'busqueda': 'calculadora de punto de equilibrio',
+     'title': 'Calculadora de punto de equilibrio para tu negocio',
+     'h1': 'Calculadora de punto de equilibrio',
+     'description': 'Poné tus gastos fijos y cuánto se te va en mercadería, y mirá cuánto tenés que vender por día y por mes para no perder plata.',
+     'formula': 'Punto de equilibrio en pesos = Costos fijos / Margen de contribución %',
+     'faq': [
+         ('¿Cómo se calcula el punto de equilibrio?', 'Dividí los gastos fijos del mes por la parte de cada venta que te queda después de pagar la mercadería. Una panadería con $6.000.000 de gastos fijos, a la que la mercadería le lleva $60 de cada $100, tiene que vender $15.000.000 por mes: $600.000 por día si abre 25 días.'),
+         ('¿El punto de equilibrio es mi meta de ventas?', 'No. Es el piso: vendiendo eso no ganás ni perdés. Tu ganancia y los impuestos van arriba de ese número.')]},
+    {'slug': 'precio-de-venta', 'clave': 'precio', 'guia': 'precio-de-venta', 'nombre': 'Precio de venta',
+     'busqueda': 'calculadora de precio de venta',
+     'title': 'Calculadora de precio de venta de un plato o un producto',
+     'h1': 'Calculadora de precio de venta',
+     'description': 'Poné lo que te cuesta un plato o un producto y qué parte del precio querés que sea costo, y mirá el precio de carta con IVA.',
+     'formula': 'Precio sin IVA = Costo / Parte del precio que querés que sea costo\nPrecio de carta = Precio sin IVA × 1,21',
+     'faq': [
+         ('¿Cómo se calcula el precio de venta de un plato?', 'Dividí el costo por la parte del precio que querés que sea costo. Un plato que cuesta $4.145, si querés que el costo sea $30 de cada $100, da $13.817 sin IVA: $16.718 de carta.'),
+         ('¿Ese es el precio que tengo que cobrar?', 'Es el piso que marcan tus costos. El precio final lo decidís mirando también lo que cobra tu competencia y cómo querés que te vean.')]},
+    {'slug': 'margen-de-ganancia', 'clave': 'margen', 'guia': 'margen-de-ganancia', 'nombre': 'Margen de ganancia',
+     'busqueda': 'calculadora de margen de ganancia',
+     'title': 'Calculadora de margen de ganancia y markup',
+     'h1': 'Calculadora de margen de ganancia',
+     'description': 'Poné el precio y el costo de un producto y mirá tu margen de ganancia, el markup y cuánto te queda por venta. Gratis.',
+     'formula': 'Margen % = (Precio sin IVA − Costo) / Precio sin IVA × 100',
+     'faq': [
+         ('¿Cómo se calcula el margen de ganancia?', 'Restale el costo al precio sin IVA y dividí por el precio sin IVA. Un producto que vendés a $17.500 y te cuesta $10.500 deja $7.000: un margen de 40 %.'),
+         ('¿Margen y markup son lo mismo?', 'No. El margen se calcula sobre el precio y el markup, sobre el costo. En el mismo ejemplo el margen es 40 % y el markup, 66,7 %.')]},
+    {'slug': 'rentabilidad', 'clave': 'rentabilidad', 'guia': 'rentabilidad-de-un-negocio', 'nombre': 'Rentabilidad',
+     'busqueda': 'calculadora de rentabilidad',
+     'title': 'Calculadora de rentabilidad de un negocio',
+     'h1': 'Calculadora de rentabilidad',
+     'description': 'Poné lo que vendiste y lo que te quedó en el mes y mirá tu rentabilidad sobre ventas, sobre lo invertido y en cuánto recuperás la plata.',
+     'formula': 'Rentabilidad sobre ventas % = Resultado neto / Ventas netas × 100\nRentabilidad sobre la inversión % = Resultado neto del año / Plata invertida × 100',
+     'faq': [
+         ('¿Cómo se calcula la rentabilidad de un negocio?', 'Sobre ventas: resultado neto ÷ ventas netas × 100. Sobre la inversión: resultado neto del año ÷ plata invertida × 100. Un restaurante que gana $4.547.500 por mes sobre $30.000.000 de ventas netas tiene 15,2 % sobre ventas; con $120.000.000 invertidos, 45,5 % por año.'),
+         ('¿Tengo que incluir mi sueldo?', 'Sí. Si trabajás en el negocio, poné tu sueldo en los gastos antes de calcular. Si no, la rentabilidad sale inflada.')]},
+    {'slug': 'aumento-de-precios', 'clave': 'actualizar', 'guia': 'actualizar-precios-por-inflacion', 'nombre': 'Aumento de precios',
+     'busqueda': 'calculadora de aumento de precios',
+     'title': 'Calculadora de aumento de precios por inflación',
+     'h1': 'Calculadora de aumento de precios',
+     'description': 'Poné cuánto te costaba antes, cuánto te cuesta hoy y a cuánto vendés, y mirá el precio nuevo para que te siga dejando lo mismo.',
+     'formula': 'Precio nuevo = Precio actual × Costo de hoy / Costo anterior',
+     'faq': [
+         ('¿Cuánto tengo que subir un precio cuando aumenta el costo?', 'En la misma proporción en que subió el costo. Si la milanesa pasó de costarte $4.145 a $4.445, el precio de $16.800 pasa a $18.100, redondeado para arriba a los $100.'),
+         ('¿Qué pasa si no subo el precio?', 'Cada venta te deja menos. En el ejemplo, $300 menos por cada milanesa.')]},
+]
+CALC_DE_GUIA = {c['guia']: c for c in PAGINAS_CALC}
+
+
+def generar_calculadoras(por_slug, org):
+    """Escribe /calculadoras y una página por calculadora. Devuelve las rutas para el sitemap."""
+    CALC_OUT.mkdir(exist_ok=True)
+    e = html.escape
+    for c in PAGINAS_CALC:
+        assert c['clave'] in CALCULADORAS and c['guia'] in por_slug, f"calculadora {c['slug']}: clave o guía desconocida"
+        if len(c['title']) > MAX_TITULO or len(c['description']) > MAX_DESCRIPCION:
+            raise SystemExit(f"La calculadora {c['slug']} tiene el title ({len(c['title'])}) o la description "
+                             f"({len(c['description'])}) más largos de lo que Google muestra.")
+        if _plano(c['busqueda']) not in _plano(c['title']) or _plano(c['busqueda']) not in _plano(c['h1']):
+            raise SystemExit(f"La calculadora {c['slug']} no tiene \"{c['busqueda']}\" en el title y en el h1.")
+    for c in PAGINAS_CALC:
+        g = por_slug[c['guia']]
+        path = '/calculadoras/' + c['slug']
+        origen = 'calculadora-' + c['slug']
+        items = [("Inicio", "/"), ("Calculadoras", "/calculadoras"), (c['nombre'], None)]
+        otras = ''.join(f'<li><a href="/calculadoras/{x["slug"]}">{e(x["nombre"])}</a></li>' for x in PAGINAS_CALC if x is not c)
+        faq_html = ''.join(
+            f'    <details><summary><h3>{e(q)}</h3>{CHEVRON}</summary><div class="faq-r">\n    <p>{e(a)}</p>\n    </div></details>\n'
+            for q, a in c['faq'])
+        banda = cta_final(origen).replace('\n  ', '\n    ')
+        cuerpo = f"""  <section class="guia-cab">
+    {CIRCULOS}
+{migas(items)}
+    <p class="eyebrow">Calculadora · Gratis</p>
+    <h1>{e(c['h1'])}</h1>
+    <p class="bajada">{e(c['description'])}</p>
+  </section>
+  <div class="guia-cuerpo">
+    <div class="guia-principal">
+{calc_html_de(c['clave'], c['slug'], origen=origen)}      <article>
+    <h2>Cómo se calcula</h2>
+    {formula_html(c['formula'])}
+    <p>El paso a paso, con ejemplo y cómo armarlo en Excel, está en la guía de <a href="/guias/{g['slug']}">{e(g['miga'].lower())}</a>.</p>
+{banda}
+    <h2>Preguntas frecuentes</h2>
+    <div class="faq">
+{faq_html}    </div>
+      </article>
+      <section class="seguir"><h2>Otras calculadoras</h2><ul class="lista-calc">{otras}</ul></section>
+    </div>
+    <nav class="indice-guia" aria-label="Otras calculadoras"><p>Otras calculadoras</p><ol>{otras}</ol></nav>
+  </div>
+{calc_js(c['clave'])}"""
+        ld = {"@context": "https://schema.org", "@graph": [
+            {"@type": "WebApplication", "@id": BASE + path + "#app", "name": c['h1'], "url": BASE + path,
+             "description": c['description'], "inLanguage": "es-AR", "applicationCategory": "FinanceApplication",
+             "operatingSystem": "Cualquiera", "isAccessibleForFree": True,
+             "offers": {"@type": "Offer", "price": "0", "priceCurrency": "ARS"}, "publisher": org,
+             "isPartOf": {"@id": BASE + "/calculadoras#coleccion"}},
+            breadcrumb_ld(items),
+            {"@type": "FAQPage", "@id": BASE + path + "#faq", "mainEntity": [
+                {"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in c['faq']]}]}
+        (CALC_OUT / f"{c['slug']}.html").write_text(pagina(
+            title=c['title'], description=c['description'], path=path, og_type='website', ld=ld, cuerpo=cuerpo,
+            cta_origen=origen, main_clase='guia', cta_abajo=False), encoding='utf-8', newline='\n')
+
+    # Índice /calculadoras
+    items = [("Inicio", "/"), ("Calculadoras", None)]
+    desc = ('Calculadoras gratis para dueños de negocio gastronómico: food cost, merma, precio de venta, margen, '
+            'punto de equilibrio y rentabilidad.')
+    tarjetas = ''.join(
+        f'      <li><a href="/calculadoras/{c["slug"]}"><strong>{e(c["h1"])}</strong>'
+        f'<span class="desc">{e(c["description"])}</span></a></li>\n' for c in PAGINAS_CALC)
+    cuerpo = f"""  <section class="portada">
+    {CIRCULOS}
+{migas(items)}
+    <p class="eyebrow"><span class="punto" aria-hidden="true"></span>Calculadoras</p>
+    <h1>Calculadoras gratis para <em>tu negocio gastronómico</em></h1>
+    <p class="bajada">{desc}</p>
+    <p class="cifras"><strong>{len(PAGINAS_CALC)} calculadoras</strong> · con números de ejemplo · tus números no se guardan ni se envían</p>
+  </section>
+  <section class="problema">
+    <ul class="tarjetas">
+{tarjetas}    </ul>
+  </section>"""
+    ld = {"@context": "https://schema.org", "@graph": [
+        {"@type": "CollectionPage", "@id": BASE + "/calculadoras#coleccion", "url": BASE + "/calculadoras",
+         "name": "Calculadoras gratis para tu negocio gastronómico", "description": desc, "inLanguage": "es-AR",
+         "isPartOf": {"@id": BASE + "/#website"}, "publisher": org,
+         "mainEntity": {"@type": "ItemList", "itemListElement": [
+             {"@type": "ListItem", "position": i + 1, "url": BASE + "/calculadoras/" + c['slug'], "name": c['h1']}
+             for i, c in enumerate(PAGINAS_CALC)]}},
+        breadcrumb_ld(items)]}
+    (CALC_OUT / 'index.html').write_text(pagina(
+        title='Calculadoras gratis para tu negocio gastronómico', description=desc, path='/calculadoras',
+        og_type='website', ld=ld, cuerpo=cuerpo, cta_origen='calculadoras', main_clase='ancho'), encoding='utf-8', newline='\n')
+    return ['/calculadoras'] + ['/calculadoras/' + c['slug'] for c in PAGINAS_CALC]
+
 
 MAX_MINUTOS = 15  # regla del dueño (16/09/2026): ninguna guía puede pasar de 15 min de lectura
 
@@ -1937,6 +2107,10 @@ def main():
                 f'    <details><summary><h3>{html.escape(x["q"])}</h3>{CHEVRON}</summary><div class="faq-r">\n'
                 f'    <p>{html.escape(x["a"])}</p>\n'
                 + (f'    {formula_html(x["formula"])}\n' if x.get('formula') else '') + '    </div></details>\n' for x in faq) + '    </div>\n'
+        if g['slug'] in CALC_DE_GUIA:
+            cd = CALC_DE_GUIA[g['slug']]
+            rel_html += (f'\n      <p class="calc-aparte">¿Solo querés la cuenta? <a href="/calculadoras/{cd["slug"]}">'
+                         f'{html.escape(cd["h1"])}</a> · <a href="/calculadoras">todas las calculadoras</a></p>')
         cuerpo_guia, descarga_js = con_descarga(g)
         # La banda del diagnóstico va antes de las preguntas frecuentes (o al final del artículo si no hay).
         banda = '\n' + cta_final('guia-' + g['slug'], g.get('cta_general', False)).replace('\n  ', '\n    ')
@@ -2027,7 +2201,11 @@ def main():
     </div>
   </section>
   <p class="sin-resultados" id="sin-resultados" hidden>No encontramos guías con esa palabra. Probá con otra, o <a href="/?origen=guias-busqueda#diagnostico">hacé el diagnóstico</a> y te decimos por dónde empezar.</p>
-{secciones}  <script>
+{secciones}  <section class="problema" id="calculadoras" aria-labelledby="calculadoras-t">
+    <div class="problema-cab"><div><h2 id="calculadoras-t">Calculadoras</h2><p>La cuenta sola, con tus números.</p></div></div>
+    <ul class="lista-calc">{''.join(f'<li><a href="/calculadoras/{c["slug"]}">{html.escape(c["nombre"])}</a></li>' for c in PAGINAS_CALC)}</ul>
+  </section>
+  <script>
   (function () {{
     var campo = document.getElementById('buscar-guia');
     if (!campo) return;
@@ -2064,6 +2242,7 @@ def main():
     ultima = max(g['actualizada'] for g in guias)
     urls = [('/', HOME_LASTMOD, 'monthly', '1.0'), ('/guias', ultima, 'weekly', '0.8')]
     urls += [('/guias/' + g['slug'], g['actualizada'], 'monthly', '0.7') for g in guias]
+    urls += [(r, CALC_ACTUALIZADA, 'monthly', '0.8' if r == '/calculadoras' else '0.7') for r in generar_calculadoras(por_slug, org)]
     urls += [('/privacidad', '2026-09-14', 'yearly', '0.2')]
     xml = ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
     for p, lm, cf, pr in urls:
@@ -2071,7 +2250,7 @@ def main():
                 f'    <changefreq>{cf}</changefreq>', f'    <priority>{pr}</priority>', '  </url>']
     xml.append('</urlset>')
     (ROOT / 'sitemap.xml').write_text('\n'.join(xml) + '\n', encoding='utf-8', newline='\n')
-    print(f'{len(guias)} guias, indice y sitemap ({len(urls)} URLs)')
+    print(f'{len(guias)} guias, {len(PAGINAS_CALC)} calculadoras, indices y sitemap ({len(urls)} URLs)')
 
 
 # Fecha del ultimo cambio de index.html que importa a Google (head o contenido).
