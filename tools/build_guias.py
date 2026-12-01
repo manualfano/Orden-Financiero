@@ -563,7 +563,8 @@ CIRCULOS = ('<svg class="circulos" viewBox="0 0 200 200" fill="none" stroke="cur
 PROBLEMAS = [
     {'id': 'no-se-cuanto-me-cuesta', 'titulo': 'No sé cuánto me cuesta lo que vendo', 'atajo': 'No sé cuánto me cuesta',
      'corto': 'Costos', 'linea': 'Calculá el costo real de cada plato y de todo lo que vendés.',
-     'slugs': ['costo-de-un-plato', 'planilla-de-costos', 'food-cost', 'costos-fijos-y-variables']},
+     'slugs': ['costo-de-un-plato', 'merma', 'planilla-de-costos', 'food-cost', 'costos-fijos-y-variables',
+               'costos-de-un-restaurante', 'costos-de-una-panaderia', 'costos-de-una-cafeteria']},
     {'id': 'no-se-que-precio-poner', 'titulo': 'No sé qué precio poner', 'atajo': 'No sé qué precio poner',
      'corto': 'Precios', 'linea': 'Poné precios que cubran todos tus costos y te dejen ganancia.',
      'slugs': ['precio-de-venta', 'margen-de-ganancia', 'actualizar-precios-por-inflacion']},
@@ -1884,7 +1885,7 @@ PAGINAS_CALC = [
      'faq': [
          ('¿Cómo se calcula el food cost de un plato?', 'Dividí lo que te cuesta hacer el plato por el precio sin IVA y multiplicá por 100. Una milanesa que cuesta $4.145 y se cobra $16.800 con IVA tiene un food cost de 29,9 %.'),
          ('¿Qué food cost es bueno?', 'En gastronomía se toma como referencia entre 25 % y 35 %. Más que la referencia, sirve fijar tu objetivo y mirar cómo se mueve mes a mes.')]},
-    {'slug': 'merma', 'clave': 'costo-ingrediente', 'guia': 'costo-de-un-plato', 'nombre': 'Merma',
+    {'slug': 'merma', 'clave': 'costo-ingrediente', 'guia': 'merma', 'nombre': 'Merma',
      'busqueda': 'calculadora de merma',
      'title': 'Calculadora de merma y costo real de un ingrediente',
      'h1': 'Calculadora de merma',
@@ -1940,6 +1941,8 @@ PAGINAS_CALC = [
          ('¿Qué pasa si no subo el precio?', 'Cada venta te deja menos. En el ejemplo, $300 menos por cada milanesa.')]},
 ]
 CALC_DE_GUIA = {c['guia']: c for c in PAGINAS_CALC}
+# Una guía que usa la calculadora de otra (las de rubro) enlaza a esa misma página de calculadora.
+CALC_DE_CLAVE = {c['clave']: c for c in PAGINAS_CALC}
 
 
 def generar_calculadoras(por_slug, org):
@@ -2107,8 +2110,8 @@ def main():
                 f'    <details><summary><h3>{html.escape(x["q"])}</h3>{CHEVRON}</summary><div class="faq-r">\n'
                 f'    <p>{html.escape(x["a"])}</p>\n'
                 + (f'    {formula_html(x["formula"])}\n' if x.get('formula') else '') + '    </div></details>\n' for x in faq) + '    </div>\n'
-        if g['slug'] in CALC_DE_GUIA:
-            cd = CALC_DE_GUIA[g['slug']]
+        cd = CALC_DE_GUIA.get(g['slug']) or CALC_DE_CLAVE.get(g.get('calculadora'))
+        if cd:
             rel_html += (f'\n      <p class="calc-aparte">¿Solo querés la cuenta? <a href="/calculadoras/{cd["slug"]}">'
                          f'{html.escape(cd["h1"])}</a> · <a href="/calculadoras">todas las calculadoras</a></p>')
         cuerpo_guia, descarga_js = con_descarga(g)
